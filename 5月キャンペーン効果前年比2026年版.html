@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>5月キャンペーン効果レポート</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --green: #10b981;
+    --red: #f43f5e;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --label: #94a3b8;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "游ゴシック", "Yu Gothic", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 16px 48px;
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -8%, rgba(59,130,246,0.13) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 90% 85%, rgba(6,182,212,0.06) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  header { text-align: center; margin-bottom: 24px; }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.14em; padding: 3px 13px;
+    border-radius: 99px; margin-bottom: 10px; text-transform: uppercase;
+  }
+  header h1 { font-size: clamp(18px,4vw,26px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.3; }
+  header h1 span { color: var(--accent); }
+  header p { font-size: clamp(11px,2.5vw,13px); color: var(--muted); margin-top: 5px; line-height: 1.6; }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: clamp(14px,3vw,22px); margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-title::before {
+    content: ''; display: inline-block; width: 3px; height: 13px;
+    background: var(--accent); border-radius: 2px; flex-shrink: 0;
+  }
+
+  /* KPI 2x2 */
+  .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(12px,2.5vw,20px) clamp(12px,2.5vw,18px);
+    position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 3px; border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .kpi.blue::before  { background: linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .kpi.green::before { background: linear-gradient(90deg,var(--green),#34d399); }
+  .kpi.gold::before  { background: linear-gradient(90deg,var(--gold),#fcd34d); }
+  .kpi.red::before   { background: linear-gradient(90deg,var(--red),#fb7185); }
+  .kpi-label { font-size: clamp(9px,2vw,11px); color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px; }
+  .kpi-val   { font-size: clamp(20px,4.5vw,28px); font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .kpi-sub   { font-size: clamp(9px,2vw,11px); color: var(--label); }
+  .kpi.blue  .kpi-val { color: var(--accent); }
+  .kpi.green .kpi-val { color: var(--green); }
+  .kpi.gold  .kpi-val { color: var(--gold); }
+  .kpi.red   .kpi-val { color: var(--red); }
+
+  /* REVENUE */
+  .rev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .rev-block { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px; text-align: center; }
+  .rev-year   { font-size: clamp(9px,2vw,11px); color: var(--muted); margin-bottom: 5px; }
+  .rev-amount { font-size: clamp(12px,2.8vw,18px); font-weight: 900; letter-spacing: -0.01em; }
+  .rev-amount.old { color: #4a6a9a; }
+  .rev-amount.new { color: var(--accent2); }
+  .rev-sub { font-size: 10px; color: var(--muted); margin-top: 3px; }
+  .rev-diff {
+    text-align: center; padding: 10px 14px;
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px;
+  }
+  .rev-diff-val   { font-size: clamp(15px,3.5vw,20px); font-weight: 900; color: var(--green); }
+  .rev-diff-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ── DATA LIST: モバイル専用 ── */
+  /* 各行: 上段(ラベル + 差分バッジ) / 下段(去年値 → 今年値) */
+  .data-list-mobile { display: flex; flex-direction: column; gap: 8px; }
+  .dm-row {
+    padding: 11px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+  }
+  .dm-row.hl { background: rgba(59,130,246,0.07); }
+  .dm-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .dm-label { font-size: 12px; color: var(--label); }
+  .dm-diff  { font-size: 12px; font-weight: 700; }
+  .dm-diff.pos { color: var(--green); }
+  .dm-diff.neg { color: var(--red); }
+  .dm-bottom {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px;
+  }
+  .dm-old   { color: var(--muted); }
+  .dm-arrow { color: var(--muted); font-size: 10px; }
+  .dm-new   { color: var(--text); font-weight: 700; font-size: 13px; }
+
+  /* ── DATA TABLE: デスクトップ専用(初期非表示) ── */
+  .data-table-desktop { display: none; width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table-desktop thead th {
+    text-align: center; padding: 9px 12px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  .data-table-desktop thead th:first-child { text-align: left; }
+  .data-table-desktop tbody td {
+    padding: 12px 12px; text-align: center;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .data-table-desktop tbody td:first-child { text-align: left; color: var(--label); }
+  .data-table-desktop tbody tr:last-child td { border-bottom: none; }
+  .data-table-desktop tbody tr.hl td { background: rgba(59,130,246,0.06); font-weight: 700; }
+  .val-old { color: #64748b; }
+  .val-new { color: var(--text); font-weight: 700; }
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+
+  /* BARS */
+  .bar-item { margin-bottom: 14px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: clamp(10px,2.2vw,12px); margin-bottom: 5px; }
+  .bar-meta .yr { color: var(--muted); }
+  .bar-meta .nm { color: var(--text); font-weight: 600; }
+  .bar-track { background: rgba(255,255,255,0.05); border-radius: 99px; height: 8px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px; animation: growBar 1.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes growBar { from { width: 0% !important; } }
+  .fill-old   { background: rgba(59,130,246,0.35); }
+  .fill-new   { background: linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .fill-old-g { background: rgba(16,185,129,0.35); }
+  .fill-new-g { background: linear-gradient(90deg,var(--green),#34d399); }
+  .fill-old-r { background: rgba(244,63,94,0.35); }
+  .fill-new-r { background: linear-gradient(90deg,var(--red),#fb7185); }
+  .bar-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .stat-badge {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-radius: 10px; margin-top: 12px;
+  }
+  .stat-badge.green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+  .stat-badge.red   { background: rgba(244,63,94,0.08);  border: 1px solid rgba(244,63,94,0.2); }
+  .stat-badge-label { font-size: 10px; color: var(--muted); }
+  .stat-badge-val   { font-size: clamp(18px,4vw,22px); font-weight: 900; }
+  .stat-badge.green .stat-badge-val { color: var(--green); }
+  .stat-badge.red   .stat-badge-val { color: var(--red); }
+
+  /* INSIGHTS */
+  .insight-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .insight {
+    padding: 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-left: 3px solid var(--accent);
+  }
+  .insight.g { border-left-color: var(--green); }
+  .insight.r { border-left-color: var(--red); }
+  .insight-num { font-size: clamp(24px,5vw,32px); font-weight: 900; color: var(--accent); line-height: 1; margin-bottom: 5px; }
+  .insight.g .insight-num { color: var(--green); }
+  .insight.r .insight-num { color: var(--red); }
+  .insight-desc { font-size: clamp(11px,2.5vw,12px); color: var(--label); line-height: 1.65; }
+
+  footer { margin-top: 24px; font-size: 10px; color: #2a3a55; line-height: 1.9; }
+
+  /* ══ DESKTOP ≥ 700px ══ */
+  @media (min-width: 700px) {
+    body { padding: 36px 32px 56px; max-width: 960px; margin: 0 auto; }
+
+    .kpi-row { grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 16px; }
+
+    .rev-grid { grid-template-columns: 1fr auto 1fr; }
+    .rev-arrow-cell { display: block !important; text-align: center; }
+
+    /* モバイルリスト非表示、テーブル表示 */
+    .data-list-mobile  { display: none; }
+    .data-table-desktop { display: table; }
+
+    .bars-section { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+    .bars-section .card { margin-bottom: 0; }
+
+    .insight-wrap { flex-direction: row; gap: 14px; }
+    .insight { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Campaign Report 2026</div>
+  <h1>5月 キャンペーン効果<span>結果報告</span></h1>
+  <p>玄関石材・CF サービス施工キャンペーン｜2025年（去年）vs 2026年（今年）</p>
+</header>
+
+<!-- KPI -->
+<div class="kpi-row">
+  <div class="kpi blue">
+    <div class="kpi-label">問い合わせ増加</div>
+    <div class="kpi-val">+130件</div>
+    <div class="kpi-sub">↑ 前年比 +41.3%</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">契約件数増加</div>
+    <div class="kpi-val">+99件</div>
+    <div class="kpi-sub">↑ 前年比 +50.3%</div>
+  </div>
+  <div class="kpi gold">
+    <div class="kpi-label">受注率 改善幅</div>
+    <div class="kpi-val">+4.0pt</div>
+    <div class="kpi-sub">62.5% → 66.5%</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">1件当たり単価</div>
+    <div class="kpi-val">▲27.4%</div>
+    <div class="kpi-sub">¥582,816 → ¥422,854</div>
+  </div>
+</div>
+
+<!-- REVENUE -->
+<div class="card">
+  <div class="card-title">売上比較</div>
+  <div class="rev-grid" id="revGrid">
+    <div class="rev-block">
+      <div class="rev-year">2025年5月（去年）</div>
+      <div class="rev-amount old">¥114,814,622</div>
+      <div class="rev-sub">約1億1,481万円</div>
+    </div>
+    <div class="rev-arrow-cell" style="display:none;text-align:center">
+      <div style="font-size:26px;color:var(--green)">→</div>
+    </div>
+    <div class="rev-block">
+      <div class="rev-year">2026年5月（今年）</div>
+      <div class="rev-amount new">¥125,164,961</div>
+      <div class="rev-sub">約1億2,516万円</div>
+    </div>
+  </div>
+  <div class="rev-diff">
+    <div class="rev-diff-val">+¥10,350,339</div>
+    <div class="rev-diff-label">前年比 +9.0% 増収</div>
+  </div>
+</div>
+
+<!-- DETAIL DATA -->
+<div class="card">
+  <div class="card-title">詳細データ</div>
+
+  <!-- ★ モバイル用リスト (700px未満で表示) -->
+  <div class="data-list-mobile">
+
+    <div class="dm-row">
+      <div class="dm-top">
+        <span class="dm-label">問い合わせ件数</span>
+        <span class="dm-diff pos">+130件（+41.3%）</span>
+      </div>
+      <div class="dm-bottom">
+        <span class="dm-old">去年 315件</span>
+        <span class="dm-arrow">→</span>
+        <span class="dm-new">今年 445件</span>
+      </div>
+    </div>
+
+    <div class="dm-row">
+      <div class="dm-top">
+        <span class="dm-label">契約件数</span>
+        <span class="dm-diff pos">+99件（+50.3%）</span>
+      </div>
+      <div class="dm-bottom">
+        <span class="dm-old">去年 197件</span>
+        <span class="dm-arrow">→</span>
+        <span class="dm-new">今年 296件</span>
+      </div>
+    </div>
+
+    <div class="dm-row hl">
+      <div class="dm-top">
+        <span class="dm-label">受注率</span>
+        <span class="dm-diff pos">+4.0pt</span>
+      </div>
+      <div class="dm-bottom">
+        <span class="dm-old">去年 62.5%</span>
+        <span class="dm-arrow">→</span>
+        <span class="dm-new">今年 66.5%</span>
+      </div>
+    </div>
+
+    <div class="dm-row hl">
+      <div class="dm-top">
+        <span class="dm-label">売上</span>
+        <span class="dm-diff pos">+9.0%</span>
+      </div>
+      <div class="dm-bottom">
+        <span class="dm-old">¥114,814,622</span>
+        <span class="dm-arrow">→</span>
+        <span class="dm-new">¥125,164,961</span>
+      </div>
+    </div>
+
+    <div class="dm-row">
+      <div class="dm-top">
+        <span class="dm-label">1件当たり単価</span>
+        <span class="dm-diff neg">▲27.4%</span>
+      </div>
+      <div class="dm-bottom">
+        <span class="dm-old">¥582,816</span>
+        <span class="dm-arrow">→</span>
+        <span class="dm-new">¥422,854</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ★ デスクトップ用テーブル (700px以上で表示) -->
+  <table class="data-table-desktop">
+    <thead>
+      <tr>
+        <th>指標</th>
+        <th>2025年5月（去年）</th>
+        <th>2026年5月（今年）</th>
+        <th>増減</th>
+        <th>増減率</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>問い合わせ件数</td>
+        <td class="val-old">315件</td>
+        <td class="val-new">445件</td>
+        <td class="pos">+130件</td>
+        <td class="pos">+41.3%</td>
+      </tr>
+      <tr>
+        <td>契約件数</td>
+        <td class="val-old">197件</td>
+        <td class="val-new">296件</td>
+        <td class="pos">+99件</td>
+        <td class="pos">+50.3%</td>
+      </tr>
+      <tr class="hl">
+        <td>受注率</td>
+        <td class="val-old">62.5%</td>
+        <td class="val-new">66.5%</td>
+        <td class="pos">+4.0pt</td>
+        <td>—</td>
+      </tr>
+      <tr class="hl">
+        <td>売上</td>
+        <td class="val-old">¥114,814,622</td>
+        <td class="val-new">¥125,164,961</td>
+        <td class="pos">+¥10,350,339</td>
+        <td class="pos">+9.0%</td>
+      </tr>
+      <tr>
+        <td>1件当たり単価</td>
+        <td class="val-old">¥582,816</td>
+        <td class="val-new">¥422,854</td>
+        <td class="neg">▲¥159,962</td>
+        <td class="neg">▲27.4%</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- BARS -->
+<div class="bars-section">
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">問い合わせ・契約件数</div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">去年 問合せ</span><span class="nm">315件</span></div>
+      <div class="bar-track"><div class="bar-fill fill-old" style="width:70.8%"></div></div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">今年 問合せ</span><span class="nm">445件</span></div>
+      <div class="bar-track"><div class="bar-fill fill-new" style="width:100%"></div></div>
+    </div>
+    <hr class="bar-divider">
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">去年 契約</span><span class="nm">197件</span></div>
+      <div class="bar-track"><div class="bar-fill fill-old" style="width:66.6%"></div></div>
+    </div>
+    <div class="bar-item" style="margin-bottom:0">
+      <div class="bar-meta"><span class="yr">今年 契約</span><span class="nm">296件</span></div>
+      <div class="bar-track"><div class="bar-fill fill-new" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">受注率</div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">去年</span><span class="nm">62.5%</span></div>
+      <div class="bar-track"><div class="bar-fill fill-old-g" style="width:62.5%"></div></div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">今年</span><span class="nm">66.5%</span></div>
+      <div class="bar-track"><div class="bar-fill fill-new-g" style="width:66.5%"></div></div>
+    </div>
+    <div class="stat-badge green">
+      <div class="stat-badge-label">改善幅</div>
+      <div class="stat-badge-val">+4.0pt</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">1件当たり単価</div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">去年</span><span class="nm">¥582,816</span></div>
+      <div class="bar-track"><div class="bar-fill fill-old-r" style="width:100%"></div></div>
+    </div>
+    <div class="bar-item">
+      <div class="bar-meta"><span class="yr">今年</span><span class="nm">¥422,854</span></div>
+      <div class="bar-track"><div class="bar-fill fill-new-r" style="width:72.6%"></div></div>
+    </div>
+    <div class="stat-badge red">
+      <div class="stat-badge-label">単価下落幅</div>
+      <div class="stat-badge-val">▲¥159,962</div>
+    </div>
+  </div>
+</div>
+<div style="margin-bottom:12px"></div>
+
+<!-- INSIGHTS -->
+<div class="card" style="margin-bottom:0">
+  <div class="card-title">考察</div>
+  <div class="insight-wrap">
+    <div class="insight">
+      <div class="insight-num">×1.5</div>
+      <div class="insight-desc">契約件数は前年比<strong style="color:var(--text)">1.5倍</strong>に増加。問い合わせ増（+41%）を上回る伸び率で、キャンペーンがクロージング効果にも貢献した可能性が高い。</div>
+    </div>
+    <div class="insight g">
+      <div class="insight-num">+9.0%</div>
+      <div class="insight-desc">売上は前年同月比<strong style="color:var(--text)">約1,035万円増</strong>。件数の大幅増加が単価下落を補い、増収を実現した。</div>
+    </div>
+    <div class="insight r">
+      <div class="insight-num">▲27.4%</div>
+      <div class="insight-desc">1件当たり単価は<strong style="color:var(--text)">¥582,816→¥422,854</strong>に下落。キャンペーンの原価負担・小規模案件混入が要因として考えられる。6月データで継続確認を推奨。</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  ※ 受注率 ＝ 契約件数 ÷ 問い合わせ件数　※ 1件当たり単価 ＝ 売上 ÷ 契約件数<br>
+  ※ 197÷315＝62.5%　296÷445＝66.5%　※ ¥114,814,622÷197＝¥582,816　¥125,164,961÷296＝¥422,854
+</footer>
+
+</body>
+</html>
